@@ -1,12 +1,18 @@
 package me.foxyg3n.levelsystem.commands;
 
+import com.destroystokyo.paper.profile.PlayerProfile;
 import dev.jorel.commandapi.CommandAPICommand;
 import dev.jorel.commandapi.arguments.*;
+import dev.jorel.commandapi.executors.CommandArguments;
 import me.foxyg3n.levelsystem.LevelSystem;
 import me.foxyg3n.levelsystem.level.PlayerLevelInfo;
 import me.foxyg3n.levelsystem.level.PlayerLevelManager;
 import me.foxyg3n.levelsystem.utils.Messenger;
+import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.entity.Player;
+
+import java.util.List;
 
 public class LevelCommand extends Command {
 
@@ -31,10 +37,10 @@ public class LevelCommand extends Command {
                         new DoubleArgument("number").replaceSafeSuggestions(SafeSuggestions.suggest(info -> new Double[] { 1D }))
                 )
                 .withOptionalArguments(
-                        new OfflinePlayerArgument("player")
+                        new PlayerProfileArgument("player")
                 )
                 .executesPlayer((player, args) -> {
-                    OfflinePlayer offlinePlayer = (OfflinePlayer) args.getOrDefault("player", player);
+                    OfflinePlayer offlinePlayer = resolveOfflinePlayer(player, args);
                     PlayerLevelInfo playerLevelInfo = playerLevelManager.getPlayerLevelInfo(offlinePlayer);
 
                     String type = (String) args.get("type");
@@ -54,10 +60,10 @@ public class LevelCommand extends Command {
                         new DoubleArgument("number").replaceSafeSuggestions(SafeSuggestions.suggest(info -> new Double[] { 1D }))
                 )
                 .withOptionalArguments(
-                        new OfflinePlayerArgument("player")
+                        new PlayerProfileArgument("player")
                 )
                 .executesPlayer((player, args) -> {
-                    OfflinePlayer offlinePlayer = (OfflinePlayer) args.getOrDefault("player", player);
+                    OfflinePlayer offlinePlayer = resolveOfflinePlayer(player, args);
                     PlayerLevelInfo playerLevelInfo = playerLevelManager.getPlayerLevelInfo(offlinePlayer);
 
                     String type = (String) args.get("type");
@@ -77,10 +83,10 @@ public class LevelCommand extends Command {
                         new DoubleArgument("number").replaceSafeSuggestions(SafeSuggestions.suggest(info -> new Double[] { 1D }))
                 )
                 .withOptionalArguments(
-                        new OfflinePlayerArgument("player")
+                        new PlayerProfileArgument("player")
                 )
                 .executesPlayer((player, args) -> {
-                    OfflinePlayer offlinePlayer = (OfflinePlayer) args.getOrDefault("player", player);
+                    OfflinePlayer offlinePlayer = resolveOfflinePlayer(player, args);
                     PlayerLevelInfo playerLevelInfo = playerLevelManager.getPlayerLevelInfo(offlinePlayer);
 
                     String type = (String) args.get("type");
@@ -99,10 +105,10 @@ public class LevelCommand extends Command {
                         new StringArgument("type").replaceSuggestions(ArgumentSuggestions.strings("level", "exp"))
                 )
                 .withOptionalArguments(
-                        new OfflinePlayerArgument("player")
+                        new PlayerProfileArgument("player")
                 )
                 .executesPlayer((player, args) -> {
-                    OfflinePlayer offlinePlayer = (OfflinePlayer) args.getOrDefault("player", player);
+                    OfflinePlayer offlinePlayer = resolveOfflinePlayer(player, args);
                     PlayerLevelInfo playerLevelInfo = playerLevelManager.getPlayerLevelInfo(offlinePlayer);
 
                     String type = (String) args.get("type");
@@ -110,6 +116,24 @@ public class LevelCommand extends Command {
                     if(type.equals("level")) Messenger.sendMessage(player, "Poziom gracza " + offlinePlayer.getName() + ": " + playerLevelInfo.getLevel());
                     else if(type.equals("exp")) Messenger.sendMessage(player, "Doświadczenie gracza " + offlinePlayer.getName() + ": " + playerLevelInfo.getExperience());
                 });
+    }
+
+    @SuppressWarnings({"unchecked", "deprecation"})
+    private OfflinePlayer resolveOfflinePlayer(Player sender, CommandArguments args) {
+        List<PlayerProfile> profiles = (List<PlayerProfile>) args.get("player");
+        if (profiles == null || profiles.isEmpty()) {
+            return sender;
+        }
+
+        PlayerProfile profile = profiles.get(0);
+        if (profile.getId() != null) {
+            return Bukkit.getOfflinePlayer(profile.getId());
+        }
+        if (profile.getName() != null) {
+            OfflinePlayer cached = Bukkit.getOfflinePlayerIfCached(profile.getName());
+            return cached != null ? cached : Bukkit.getOfflinePlayer(profile.getName());
+        }
+        return sender;
     }
 
 }

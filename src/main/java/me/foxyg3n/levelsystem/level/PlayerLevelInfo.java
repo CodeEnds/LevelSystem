@@ -1,20 +1,17 @@
 package me.foxyg3n.levelsystem.level;
 
-import me.foxyg3n.foxlib.common.utils.MathUtils;
-import me.foxyg3n.foxlib.common.utils.RandomUtils;
-import me.foxyg3n.foxlib.libs.panda.std.Option;
 import me.foxyg3n.levelsystem.LevelSystem;
 import me.foxyg3n.levelsystem.data.entities.LevelInfo;
 import me.foxyg3n.levelsystem.events.LevelUpEvent;
+import me.foxyg3n.levelsystem.utils.MathUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
-import java.math.BigDecimal;
-import java.text.DecimalFormat;
 import java.util.List;
+import java.util.Optional;
 
 public class PlayerLevelInfo {
 
@@ -34,8 +31,8 @@ public class PlayerLevelInfo {
         return player;
     }
 
-    public Option<Player> getPlayer() {
-        return Option.of(player.getPlayer());
+    public Optional<Player> getPlayer() {
+        return Optional.ofNullable(player.getPlayer());
     }
 
     public @NotNull LevelInfo getCurrentLevelInfo() {

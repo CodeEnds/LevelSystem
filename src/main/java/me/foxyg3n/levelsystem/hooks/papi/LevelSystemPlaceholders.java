@@ -4,8 +4,7 @@ import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import me.foxyg3n.levelsystem.LevelSystem;
 import me.foxyg3n.levelsystem.data.entities.LevelInfo;
 import me.foxyg3n.levelsystem.level.PlayerLevelInfo;
-import me.foxyg3n.levelsystem.level.PlayerLevelManager;
-import me.foxyg3n.foxlib.common.utils.MathUtils;
+import me.foxyg3n.levelsystem.utils.MathUtils;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 

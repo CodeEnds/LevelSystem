@@ -1,8 +1,9 @@
 package me.foxyg3n.levelsystem.utils;
 
 import me.foxyg3n.levelsystem.LevelSystem;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.scheduler.BukkitTask;
@@ -13,7 +14,8 @@ import java.util.concurrent.atomic.AtomicReference;
 public class ArmorStandDisplay {
 
     public static void displayExpGain(Location location, double expToDisplay) {
-        ArmorStand armorStand = createArmorStand(location, ChatColor.YELLOW + "" + expToDisplay + " EXP");
+        ArmorStand armorStand = createArmorStand(location, Component.text(expToDisplay + " EXP", NamedTextColor.YELLOW));
+        if (armorStand == null) return;
 
         AtomicReference<Double> heightDifference = new AtomicReference<>((double) 0);
         BukkitTask moveTask = Bukkit.getScheduler().runTaskTimer(LevelSystem.getInstance(), () -> {
@@ -27,7 +29,7 @@ public class ArmorStandDisplay {
         }, 20);
     }
 
-    private static ArmorStand createArmorStand(Location location, @Nullable String customName) {
+    private static ArmorStand createArmorStand(Location location, @Nullable Component customName) {
         if(location == null || location.getWorld() == null) return null;
 
         return location.getWorld().spawn(location, ArmorStand.class, armorStand -> {
@@ -38,7 +40,7 @@ public class ArmorStandDisplay {
             armorStand.setInvulnerable(false);
             armorStand.setRemoveWhenFarAway(true);
             armorStand.setCustomNameVisible(true);
-            if(customName != null) armorStand.setCustomName(customName);
+            if(customName != null) armorStand.customName(customName);
         });
     }
 

@@ -1,7 +1,5 @@
 package me.foxyg3n.levelsystem.listeners;
 
-import me.foxyg3n.foxlib.libs.panda.std.Option;
-import me.foxyg3n.foxlib.libs.panda.std.stream.PandaStream;
 import me.foxyg3n.levelsystem.LevelSystem;
 import me.foxyg3n.levelsystem.data.entities.MaterialOrEntity;
 import me.foxyg3n.levelsystem.utils.EventHelper;
@@ -31,14 +29,14 @@ public class PlayerFishListener implements Listener {
         if (event.getHook().getState() != FishHook.HookState.BOBBING) return;
 
         if(event.getState().equals(PlayerFishEvent.State.CAUGHT_ENTITY) || event.getState().equals(PlayerFishEvent.State.CAUGHT_FISH)) {
-            Material itemType = ((Item) event.getCaught()).getItemStack().getType();
-            Option<Double> itemOption = PandaStream.of(fish.entrySet())
-                    .find(entry -> entry.getKey().isMaterial() && entry.getKey().getAsMaterial().equals(itemType))
-                    .map(Map.Entry::getValue);
+            if (!(entity instanceof Item caughtItem)) return;
+            Material itemType = caughtItem.getItemStack().getType();
 
-            itemOption.peek(expFromItem -> {
-                EventHelper.handleExpGain(player, entity.getLocation(), expFromItem);
-            });
+            fish.entrySet().stream()
+                    .filter(entry -> entry.getKey().isMaterial() && entry.getKey().getAsMaterial().equals(itemType))
+                    .map(Map.Entry::getValue)
+                    .findFirst()
+                    .ifPresent(expFromItem -> EventHelper.handleExpGain(player, entity.getLocation(), expFromItem));
         }
     }
 }

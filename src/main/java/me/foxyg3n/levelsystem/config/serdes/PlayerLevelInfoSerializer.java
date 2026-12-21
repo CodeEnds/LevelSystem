@@ -4,8 +4,8 @@ import eu.okaeri.configs.schema.GenericsDeclaration;
 import eu.okaeri.configs.serdes.DeserializationData;
 import eu.okaeri.configs.serdes.ObjectSerializer;
 import eu.okaeri.configs.serdes.SerializationData;
-import me.foxyg3n.foxlib.common.utils.MathUtils;
 import me.foxyg3n.levelsystem.level.PlayerLevelInfo;
+import me.foxyg3n.levelsystem.utils.MathUtils;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
 

@@ -1,9 +1,9 @@
 package me.foxyg3n.levelsystem.listeners;
 
-import me.foxyg3n.foxlib.bukkit.utils.LocationUtils;
-import me.foxyg3n.foxlib.bukkit.utils.PlayerUtils;
 import me.foxyg3n.levelsystem.LevelSystem;
 import me.foxyg3n.levelsystem.utils.EventHelper;
+import me.foxyg3n.levelsystem.utils.LocationUtils;
+import me.foxyg3n.levelsystem.utils.PlayerUtils;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;

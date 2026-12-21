@@ -3,14 +3,11 @@ package me.foxyg3n.levelsystem;
 import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableSet;
 import dev.jorel.commandapi.CommandAPI;
-import dev.jorel.commandapi.CommandAPIBukkitConfig;
+import dev.jorel.commandapi.CommandAPIPaperConfig;
 import eu.okaeri.configs.ConfigManager;
 import eu.okaeri.configs.json.gson.JsonGsonConfigurer;
 import eu.okaeri.configs.serdes.commons.SerdesCommons;
 import eu.okaeri.configs.yaml.bukkit.YamlBukkitConfigurer;
-import me.foxyg3n.foxlib.bukkit.services.mining.MiningService;
-import me.foxyg3n.foxlib.bukkit.services.mining.MiningServiceImpl;
-import me.foxyg3n.foxlib.common.FoxLogger;
 import me.foxyg3n.levelsystem.commands.Command;
 import me.foxyg3n.levelsystem.commands.LevelCommand;
 import me.foxyg3n.levelsystem.commands.TestCommand;
@@ -23,17 +20,22 @@ import me.foxyg3n.levelsystem.data.PersistentDataHandler;
 import me.foxyg3n.levelsystem.hooks.papi.LevelSystemPlaceholders;
 import me.foxyg3n.levelsystem.level.PlayerLevelManager;
 import me.foxyg3n.levelsystem.listeners.*;
-import me.foxyg3n.levelsystem.utils.MiningServiceUtils;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
+import org.bukkit.World;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public final class LevelSystem extends JavaPlugin {
 
     private static LevelSystem instance;
-    private static FoxLogger logger;
+    private static Logger logger;
 
     private final File CONFIG_FILE = new File(getDataFolder(), "config.yml");
     private final File PLAYER_INFO_FILE = new File(getDataFolder(), "players.json");
@@ -41,14 +43,13 @@ public final class LevelSystem extends JavaPlugin {
     private Config pluginConfig;
     private PlayerLevelManager playerLevelManager;
     private PersistentDataHandler persistentDataHandler;
-    private MiningService miningService;
 
     @Override
     public void onLoad() {
         instance = this;
-        logger = new FoxLogger(super.getLogger());
+        logger = super.getLogger();
 
-        CommandAPI.onLoad(new CommandAPIBukkitConfig(this).silentLogs(true));
+        CommandAPI.onLoad(new CommandAPIPaperConfig(this).silentLogs(true));
     }
 
     @Override
@@ -91,9 +92,6 @@ public final class LevelSystem extends JavaPlugin {
         persistentDataHandler = new PersistentDataHandler();
         persistentDataHandler.startHandler();
 
-        miningService = MiningServiceImpl.initialize(this);
-        miningService.registerModifier(1, MiningServiceUtils::handleBlockBreakExpGain);
-
         CommandAPI.onEnable();
 
         try {
@@ -108,7 +106,7 @@ public final class LevelSystem extends JavaPlugin {
                 command.getCommand().register(this);
             }
         } catch(Exception error) {
-            logger.error("Error while registering commands", error);
+            logger.log(Level.SEVERE, "Error while registering commands", error);
             Bukkit.getPluginManager().disablePlugin(this);
             return;
         }
@@ -118,6 +116,7 @@ public final class LevelSystem extends JavaPlugin {
 
             listeners
                     .add(ExpGainListener.class)
+                    .add(BlockBreakListener.class)
                     .add(PlayerFishListener.class)
                     .add(MobDeathListener.class)
                     .add(PlayerBreakPlantListener.class)
@@ -132,27 +131,28 @@ public final class LevelSystem extends JavaPlugin {
                 Bukkit.getPluginManager().registerEvents(listener, this);
             }
         } catch(Exception error) {
-            logger.error("Error while registering listeners", error);
+            logger.log(Level.SEVERE, "Error while registering listeners", error);
             Bukkit.getPluginManager().disablePlugin(this);
             return;
         }
 
-        logger.info("Enabling LevelSystem v" + getDescription().getVersion());
+        logger.info("Enabling LevelSystem v" + getPluginMeta().getVersion());
 
         MythicMobDeathListener.loadMythicMobs();
 
         Bukkit.getScheduler().runTaskTimer(this, () -> {
             // Przeszukujemy wszystkie załadowane światy
-            for (org.bukkit.World world : Bukkit.getWorlds()) {
+            for (World world : Bukkit.getWorlds()) {
                 // Przeszukujemy tylko załadowane encje typu ArmorStand
-                for (org.bukkit.entity.ArmorStand armorStand : world.getEntitiesByClass(org.bukkit.entity.ArmorStand.class)) {
+                for (ArmorStand armorStand : world.getEntitiesByClass(ArmorStand.class)) {
 
-                    String name = armorStand.getCustomName();
+                    Component customName = armorStand.customName();
 
                     // Sprawdzamy, czy stojak posiada nazwę
-                    if (name != null) {
+                    if (customName != null) {
+                        String name = LegacyComponentSerializer.legacySection().serialize(customName);
                         // Sprawdzamy, czy nazwa zaczyna się od żółtego koloru i kończy na " EXP"
-                        if (name.startsWith(org.bukkit.ChatColor.YELLOW.toString()) && name.endsWith(" EXP")) {
+                        if (name.startsWith("§e") && name.endsWith(" EXP")) {
                             armorStand.remove();
                         }
                     }
@@ -164,6 +164,8 @@ public final class LevelSystem extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        CommandAPI.onDisable();
+
         if(playerLevelManager != null) {
             playerLevelManager.removeDefaultEntries();
             playerLevelManager.save();
@@ -180,15 +182,11 @@ public final class LevelSystem extends JavaPlugin {
         return playerLevelManager;
     }
 
-    public MiningService getMiningService() {
-        return miningService;
-    }
-
     public static LevelSystem getInstance() {
         return instance;
     }
 
-    public static FoxLogger getPluginLogger() {
+    public static Logger getPluginLogger() {
         return logger;
     }
 }
