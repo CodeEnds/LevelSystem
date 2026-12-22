@@ -19,10 +19,9 @@ import java.util.Map;
 
 public class MobDeathListener implements Listener {
 
-    private static final Map<EntityType, Double> mobs = LevelSystem.getInstance().getPluginConfig().mobs;
-
     @EventHandler
     public void onMobDeath(EntityDeathEvent event) {
+        Map<EntityType, Double> mobs = LevelSystem.getInstance().getPluginConfig().mobs;
         LivingEntity victim = event.getEntity();
         Player killer = victim.getKiller();
         if(killer == null) return;

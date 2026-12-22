@@ -18,12 +18,11 @@ import java.util.Map;
 
 public class PlayerBreakPlantListener implements Listener {
 
-    private static final Map<Material, Double> plants = LevelSystem.getInstance().getPluginConfig().plants;
-
     @EventHandler
     public void onBlockBreak(BlockBreakEvent event) {
         if(event.isCancelled()) return;
 
+        Map<Material, Double> plants = LevelSystem.getInstance().getPluginConfig().plants;
         Player player = event.getPlayer();
         Block block = event.getBlock();
 

@@ -7,10 +7,9 @@ import me.foxyg3n.levelsystem.level.PlayerLevelInfo;
 
 public class PlayerLevelUtils {
 
-    private static final Config config = LevelSystem.getInstance().getPluginConfig();
-
     public static double getExpToNextLevel(PlayerLevelInfo playerLevelInfo) {
-        if(config.levels.size() <= playerLevelInfo.getLevel()) return -1;
+        Config config = LevelSystem.getInstance().getPluginConfig();
+        if (config.levels.size() <= playerLevelInfo.getLevel()) return -1;
 
         LevelInfo levelInfo = config.levels.get(playerLevelInfo.getLevel());
 

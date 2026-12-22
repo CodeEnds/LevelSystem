@@ -19,10 +19,9 @@ import java.util.Map;
 
 public class BlockBreakListener implements Listener {
 
-    private static final Map<Material, Double> blocks = LevelSystem.getInstance().getPluginConfig().blocks;
-
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
+        Map<Material, Double> blocks = LevelSystem.getInstance().getPluginConfig().blocks;
         Player player = event.getPlayer();
         Block block = event.getBlock();
 

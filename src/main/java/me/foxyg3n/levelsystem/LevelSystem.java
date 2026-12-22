@@ -10,6 +10,7 @@ import eu.okaeri.configs.serdes.commons.SerdesCommons;
 import eu.okaeri.configs.yaml.bukkit.YamlBukkitConfigurer;
 import me.foxyg3n.levelsystem.commands.Command;
 import me.foxyg3n.levelsystem.commands.LevelCommand;
+import me.foxyg3n.levelsystem.commands.LevelSystemCommand;
 import me.foxyg3n.levelsystem.commands.TestCommand;
 import me.foxyg3n.levelsystem.config.Config;
 import me.foxyg3n.levelsystem.config.serdes.LevelInfoSerializer;
@@ -99,7 +100,9 @@ public final class LevelSystem extends JavaPlugin {
 
             if(System.getenv("FOX_DEBUG") != null) commands.add(TestCommand.class);
 
-            commands.add(LevelCommand.class);
+            commands
+                    .add(LevelCommand.class)
+                    .add(LevelSystemCommand.class);
 
             for(Class<? extends Command> commandClass : commands.build()) {
                 Command command = commandClass.getConstructor().newInstance();
@@ -172,6 +175,14 @@ public final class LevelSystem extends JavaPlugin {
         }
 
         if(persistentDataHandler != null) persistentDataHandler.stopHandler();
+    }
+
+    public void reloadPluginConfig() {
+        pluginConfig.load(true);
+        MythicMobDeathListener.loadMythicMobs();
+        if (persistentDataHandler != null) {
+            persistentDataHandler.reloadHandler();
+        }
     }
 
     public Config getPluginConfig() {

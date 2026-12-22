@@ -8,6 +8,9 @@ permissions:
   levelsystem.command.level:
     description: Allows the player to use the /level command
     default: op
+  levelsystem.command.reload:
+    description: Allows reloading the LevelSystem configuration with /levelsystem reload
+    default: op
   levelsystem.command.test:
     description: Allows the player to use the /test command
     default: op

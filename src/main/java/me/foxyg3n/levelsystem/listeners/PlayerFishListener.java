@@ -16,12 +16,11 @@ import java.util.Map;
 
 public class PlayerFishListener implements Listener {
 
-    private static final Map<MaterialOrEntity, Double> fish = LevelSystem.getInstance().getPluginConfig().fishing;
-
     @EventHandler
     public void onFish(PlayerFishEvent event) {
         if(event.isCancelled()) return;
 
+        Map<MaterialOrEntity, Double> fish = LevelSystem.getInstance().getPluginConfig().fishing;
         Player player = event.getPlayer();
         Entity entity = event.getCaught();
 

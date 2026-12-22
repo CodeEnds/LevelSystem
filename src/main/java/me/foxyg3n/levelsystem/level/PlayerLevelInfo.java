@@ -15,7 +15,9 @@ import java.util.Optional;
 
 public class PlayerLevelInfo {
 
-    private static final List<LevelInfo> levels = LevelSystem.getInstance().getPluginConfig().levels;
+    private static List<LevelInfo> getLevels() {
+        return LevelSystem.getInstance().getPluginConfig().levels;
+    }
 
     private final OfflinePlayer player;
     private int level;
@@ -36,16 +38,19 @@ public class PlayerLevelInfo {
     }
 
     public @NotNull LevelInfo getCurrentLevelInfo() {
-        return levels.get(this.level - 1);
+        List<LevelInfo> levels = getLevels();
+        return levels.get(MathUtils.clamp(this.level, 1, levels.size()) - 1);
     }
 
     public @Nullable LevelInfo getPreviousLevelInfo() {
-        if(this.level <= 1) return null;
-        return levels.get(this.level - 2);
+        List<LevelInfo> levels = getLevels();
+        if (this.level <= 1) return null;
+        return levels.get(MathUtils.clamp(this.level - 1, 1, levels.size()) - 1);
     }
 
     public @Nullable LevelInfo getNextLevelInfo() {
-        if(this.level >= levels.size()) return null;
+        List<LevelInfo> levels = getLevels();
+        if (this.level >= levels.size()) return null;
         return levels.get(this.level);
     }
 
@@ -58,7 +63,7 @@ public class PlayerLevelInfo {
     }
 
     public void setLevel(int value) {
-        this.level = MathUtils.clamp(value, 1, levels.size());
+        this.level = MathUtils.clamp(value, 1, getLevels().size());
     }
 
     public void setExperience(double value) {
@@ -105,7 +110,7 @@ public class PlayerLevelInfo {
         int temp = level;
 
         level += value;
-        level = MathUtils.clamp(level, 1, levels.size());
+        level = MathUtils.clamp(level, 1, getLevels().size());
 
         if (level != temp) {
             LevelUpEvent levelUpEvent = new LevelUpEvent(player.getPlayer(), this);
@@ -115,6 +120,6 @@ public class PlayerLevelInfo {
 
     public void removeLevel(int value) {
         level -= value;
-        level = MathUtils.clamp(level, 1, levels.size());
+        level = MathUtils.clamp(level, 1, getLevels().size());
     }
 }
